@@ -1,0 +1,242 @@
+[
+  {
+    "id": "async-sheet-1",
+    "title": "Send Email Notification Using Callback",
+    "description": "You are building an email notification module for a web application.\nEmail delivery happens asynchronously because it depends on an external mail server.\nOnce the email is sent (or fails), the system must notify the calling function using a **callback pattern**.\n\nThis simulates older Node.js style APIs where callbacks are used instead of promises.\n\n### Requirements\n\n* Function should accept:\n\n  * `email` (string)\n  * `callback(error, result)`\n* Simulate async behavior using `setTimeout` (800 ms)\n* If:\n\n  * `email` is not a string\n  * OR does not contain `\"@\"`\n    → return error via callback\n* On success, return an object `{ email, sent: true }`\n\n### Sample input and output\n\n```js\nsendEmail(\"user@example.com\", console.log);\n```\n\n### Sample calls\n\n```js\nsendEmail(\"admin@mail.com\", console.log);\nsendEmail(\"\", console.log);\nsendEmail(123, console.log);\n```",
+    "js": "function sendEmail(email, callback) {\n  // TODO: Implement email sending logic\n}\n",
+    "category": "Callbacks",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-2",
+    "title": "Display System Alert After a Delay",
+    "description": "In monitoring systems, alerts are often triggered after a delay to avoid false positives.\nYou are implementing a utility that prints an alert message after a specified delay.\n\n### Requirements\n\n* Inputs:\n\n  * `message` (string)\n  * `delayMs` (number)\n* Convert delay to milliseconds if needed\n* If delay is negative → log error\n* Otherwise, print the message after delay\n\n### Sample input and output\n\n```js\nscheduleAlert(\"High CPU Usage\", 2000);\n```\n\n### Sample calls\n\n```js\nscheduleAlert(\"Memory Leak Detected\", 1000);\nscheduleAlert(\"Disk Full\", 0);\nscheduleAlert(\"Invalid Alert\", -500);\n```",
+    "js": "function scheduleAlert(message, delayMs) {\n  // TODO\n}\n",
+    "category": "Timers",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-3",
+    "title": "Generate Secure OTP Asynchronously",
+    "description": "Many systems generate One-Time Passwords (OTP) using backend services.\nThis operation is asynchronous due to cryptographic and network overhead.\n\n### Requirements\n\n* Input: `length`\n* Generate numeric OTP\n* Resolve OTP as a **string**\n* Reject if length is not exactly 6\n\n### Sample input and output\n\n```js\ngenerateOTP(6).then(console.log);\n```\n\n### Sample calls\n\n```js\ngenerateOTP(6).then(console.log);\ngenerateOTP(4).catch(console.error);\ngenerateOTP(\"6\").catch(console.error);\n```\n\nThis exercise simulates a service and uses sample codes.",
+    "js": "function generateOTP(length) {\n  // TODO\n}\n",
+    "category": "Promises",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-4",
+    "title": "Simulate File Upload Process",
+    "description": "File uploads are asynchronous operations due to network latency.\nYour task is to simulate an upload process that either succeeds or fails.\n\n### Requirements\n\n* Input: `fileName`\n* Reject if fileName is empty or missing\n* Resolve `\"Upload successful\"` after delay\n\n### Sample calls\n\n```js\nuploadFile(\"resume.pdf\").then(console.log);\nuploadFile(\"\").catch(console.error);\n```",
+    "js": "function uploadFile(fileName) {\n  // TODO\n}\n",
+    "category": "Promises",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-5",
+    "title": "Execute Notification Flow Sequentially",
+    "description": "Certain workflows require steps to execute **one after another**, not in parallel.\nFor example, a user must be notified, then the action logged, and finally archived.\n\n### Requirements\n\n* Step 1: notify user\n* Step 2: log action\n* Step 3: archive record\n* Pass output from one step to the next\n\n### Sample input and output\n\n```\nUser notified → Logged → Archived\n```\n\n### Workflow entry point\n\nCall the supplied steps from `runNotificationFlow()` and return the Promise for the final result.",
+    "js": "function notifyUser() {}\nfunction logAction(message) {}\nfunction archiveAction(message) {}\n\nfunction runNotificationFlow() {\n  // TODO: Run the three steps and return the final result\n}\n",
+    "category": "Workflows",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-6",
+    "title": "Fetch Product Details Using async/await",
+    "description": "Fetching product details from a database or API is asynchronous.\nYou must handle invalid product IDs properly.\n\n### Requirements\n\n* Throw error if productId ≤ 0\n* Simulate async delay\n* Return product object\n\n### Sample calls\n\n```js\nfetchProduct(3).then(console.log);\nfetchProduct(0).catch(console.error);\n```",
+    "js": "async function fetchProduct(productId) {\n  // TODO\n}\n",
+    "category": "Async/await",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-7",
+    "title": "Retry API Call Once on Failure",
+    "description": "Network calls may fail intermittently.\nTo improve reliability, systems often retry failed operations once before giving up.\n\n### Requirements\n\n* Accept function returning promise\n* Retry exactly once if first attempt fails",
+    "js": "function retryOnce(apiFn) {\n  // TODO\n}\n",
+    "category": "Retries",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-8",
+    "title": "Reject Promise If It Takes Too Long",
+    "description": "To prevent UI freezing, promises must fail if they exceed a time limit.\n\n### Requirements\n\n* Wrap any promise\n* Reject if timeout reached first",
+    "js": "function withTimeout(promise, ms) {\n  // TODO\n}\n",
+    "category": "Timers",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-9",
+    "title": "Load All Dashboard Widgets",
+    "description": "A dashboard shows multiple widgets.\nAll widgets must load successfully before displaying the dashboard.\n\n### Requirements\n\n* Accept array of functions returning promises\n* Fail if any widget fails",
+    "js": "function loadDashboard(widgets) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-10",
+    "title": "Select Fastest Service Response",
+    "description": "Multiple services provide the same data.\nUse the fastest response to improve performance.",
+    "js": "function fastestService(services) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-11",
+    "title": "Generate Complete Job Execution Report",
+    "description": "In batch processing systems, some jobs may succeed while others fail.\nYou must return the result of **every job**, regardless of outcome.",
+    "js": "function generateReport(jobs) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-12",
+    "title": "Recover Data Using First Available Backup",
+    "description": "A system attempts recovery from multiple backups.\nUse the first backup that successfully restores data.",
+    "js": "function recoverFromBackup(backups) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-13",
+    "title": "Run Tasks Sequentially Using async/await",
+    "description": "Certain operations must execute strictly one after another to maintain consistency.",
+    "js": "async function runSequential(tasks) {\n  // TODO\n}\n",
+    "category": "Workflows",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-14",
+    "title": "Fetch Multiple APIs in Parallel",
+    "description": "Independent APIs should be fetched simultaneously for better performance.",
+    "js": "async function fetchAll(apis) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-15",
+    "title": "Handle Errors Gracefully in Async Flow",
+    "description": "Errors should not crash the entire application.",
+    "js": "async function safeExecute(fn) {\n  // TODO\n}\n",
+    "category": "Async/await",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-16",
+    "title": "Confirm Order After Processing Delay",
+    "description": "In e-commerce systems, orders are not confirmed instantly.\nThe system first verifies inventory and payment before confirming the order.\nThis process is asynchronous and uses a callback to notify the result.\n\n### Requirements\n\n* Input:\n\n  * `orderId`\n  * `callback(error, result)`\n* Use `setTimeout` (1 second)\n* If orderId is not a positive number → error\n* Else return `{ orderId, status: \"confirmed\" }`\n\n### Sample input and output\n\n```js\nconfirmOrder(101, console.log);\n```\n\n### Sample calls\n\n```js\nconfirmOrder(10, console.log);\nconfirmOrder(-1, console.log);\nconfirmOrder(\"A12\", console.log);\n```",
+    "js": "function confirmOrder(orderId, callback) {\n  // TODO\n}\n",
+    "category": "Callbacks",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-17",
+    "title": "Automatically Logout User After Inactivity",
+    "description": "For security reasons, applications log users out after inactivity.\nYou are implementing a timer that logs out a user after a specified time.\n\n### Requirements\n\n* Input: `username`, `timeoutSeconds`\n* If timeoutSeconds < 1 → error\n* Log logout message after timeout\n\n### Sample calls\n\n```js\nautoLogout(\"admin\", 3);\nautoLogout(\"guest\", 0);\n```",
+    "js": "function autoLogout(username, timeoutSeconds) {\n  // TODO\n}\n",
+    "category": "Timers",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-18",
+    "title": "Validate Payment Transaction",
+    "description": "Before completing a purchase, the payment gateway validates the transaction.\nThis process involves network communication and is asynchronous.\n\n### Requirements\n\n* Input: `amount`\n* Resolve `\"Payment Approved\"` if amount > 0\n* Reject if amount ≤ 0 or invalid\n\n### Sample calls\n\n```js\nvalidatePayment(500).then(console.log);\nvalidatePayment(0).catch(console.error);\n```",
+    "js": "function validatePayment(amount) {\n  // TODO\n}\n",
+    "category": "Promises",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-19",
+    "title": "Register User → Send Welcome Email → Create Profile",
+    "description": "User registration involves multiple dependent steps that must execute sequentially.\nEach step depends on the successful completion of the previous one.\n\n### Requirements\n\n* Step 1: registerUser\n* Step 2: sendWelcomeEmail\n* Step 3: createProfile\n* Use promise chaining\n\n### Sample input and output\n\n```\nUser registered → Welcome email sent → Profile created\n```\n\n### Workflow entry point\n\nCall the supplied steps from `runRegistrationFlow()` and return the Promise for the final result.",
+    "js": "function registerUser() {}\nfunction sendWelcomeEmail(userId) {}\nfunction createProfile(message) {}\n\nfunction runRegistrationFlow() {\n  // TODO: Run the three steps and return the final result\n}\n",
+    "category": "Workflows",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-20",
+    "title": "Load User Settings from Server",
+    "description": "User preferences are stored remotely and fetched when the application starts.\nErrors must be handled gracefully.\n\n### Requirements\n\n* Throw error if userId invalid\n* Return settings object\n\n### Sample calls\n\n```js\nfetchSettings(2).then(console.log);\nfetchSettings(-1).catch(console.error);\n```",
+    "js": "async function fetchSettings(userId) {\n  // TODO\n}\n",
+    "category": "Async/await",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-21",
+    "title": "Upload Backups One by One",
+    "description": "To reduce server load, backups must be uploaded sequentially rather than in parallel.\n\n### Requirements\n\n* Input: array of functions returning promises\n* Upload one backup at a time\n* Return results array",
+    "js": "async function uploadSequentially(backups) {\n  // TODO\n}\n",
+    "category": "Workflows",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-22",
+    "title": "Send Promotional Emails in Parallel",
+    "description": "Marketing emails can be sent simultaneously to improve speed.\n\n### Requirements\n\n* Input: array of email sender functions\n* Send all emails at once",
+    "js": "function sendAllEmails(tasks) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-23",
+    "title": "Choose Fastest Location Provider",
+    "description": "Different providers offer location data with varying latency.\nUse the fastest available response.",
+    "js": "function getLocation(providers) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-24",
+    "title": "Monitor Background Job Status",
+    "description": "Background jobs may succeed or fail independently.\nThe system must report the outcome of every job.",
+    "js": "function monitorJobs(jobs) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-25",
+    "title": "Use First Available Service Provider",
+    "description": "If the primary service fails, fallback services should be attempted automatically.",
+    "js": "function useService(services) {\n  // TODO\n}\n",
+    "category": "Concurrency",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-26",
+    "title": "Retry Operation After Delay",
+    "description": "Some operations should retry after a short delay if they fail initially.\n\n### Requirements\n\n* Retry once after 1 second\n* Return final result",
+    "js": "async function retryWithDelay(task) {\n  // TODO\n}\n",
+    "category": "Retries",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-27",
+    "title": "Limit API Calls Sequentially",
+    "description": "To avoid hitting rate limits, API calls must be spaced out.\n\n### Requirements\n\n* Delay 500ms between calls\n* Execute sequentially",
+    "js": "async function rateLimitedCalls(calls) {\n  // TODO\n}\n",
+    "category": "Timers",
+    "difficulty": "Hard"
+  },
+  {
+    "id": "async-sheet-28",
+    "title": "Create Cancelable Delayed Action",
+    "description": "Some delayed operations must be cancelable (e.g., undo actions).\n\n### Requirements\n\n* Return cancel function",
+    "js": "function createCancelableTask(fn, delay) {\n  // TODO\n}\n",
+    "category": "Timers",
+    "difficulty": "Easy"
+  },
+  {
+    "id": "async-sheet-29",
+    "title": "Complete Pending Tasks Before Shutdown",
+    "description": "Before shutting down, systems must finish ongoing tasks safely.",
+    "js": "async function gracefulShutdown(tasks) {\n  // TODO\n}\n",
+    "category": "Workflows",
+    "difficulty": "Medium"
+  },
+  {
+    "id": "async-sheet-30",
+    "title": "Orchestrate Complete Async Workflow",
+    "description": "Complex systems often involve sequential and parallel steps combined together.\n\n### Requirements\n\n* Step 1: Run setup tasks sequentially\n* Step 2: Run main tasks in parallel\n* Step 3: Cleanup sequentially",
+    "js": "async function orchestrate(setup, main, cleanup) {\n  // TODO\n}\n",
+    "category": "Workflows",
+    "difficulty": "Hard"
+  }
+]
