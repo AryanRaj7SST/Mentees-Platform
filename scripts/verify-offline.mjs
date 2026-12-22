@@ -209,9 +209,17 @@ check('no client component imports the auth config or env helper', () => {
   if (bad.length) throw new Error(bad.join(', '));
 });
 
-check('browser storage APIs are not used anywhere in the app', () => {
+check('browser storage is limited to practice and appearance preferences', () => {
+  const allowed = new Set([
+    'src/components/ThemeToggle.tsx',
+    'src/components/practice/checks.ts',
+    'src/components/practice/ExerciseWorkspace.tsx',
+    'src/components/practice/ProblemList.tsx',
+    'src/components/practice/runner.ts',
+  ]);
   const bad = walk('src')
     .filter((f) => /\.tsx?$/.test(f))
+    .filter((f) => !allowed.has(f.replaceAll('\\', '/')))
     .filter((f) => /\b(localStorage|sessionStorage)\b/.test(readCode(f)));
   if (bad.length) throw new Error(`${bad.join(', ')} -- exam state must live on the server`);
 });
