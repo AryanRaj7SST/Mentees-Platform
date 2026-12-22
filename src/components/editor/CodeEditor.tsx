@@ -34,17 +34,17 @@ const LANGUAGE_EXTENSIONS: Record<CodeLanguage, () => Extension> = {
 };
 
 const baseTheme = EditorView.theme({
-  '&': { height: '100%', fontSize: '13px', backgroundColor: '#131f30', color: '#e2e8f0' },
+  '&': { height: '100%', fontSize: '14px', backgroundColor: '#131f30', color: '#e2e8f0' },
   '.cm-scroller': {
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
-    lineHeight: '20px',
+    lineHeight: '22px',
     overflow: 'auto',
     backgroundColor: '#131f30',
   },
   '.cm-content': { padding: '10px 0' },
   '.cm-gutters': {
     backgroundColor: '#131f30',
-    color: '#475569',
+    color: '#92a5bc',
     borderRight: '1px solid #1a273a',
   },
   '.cm-activeLine': { backgroundColor: '#18273d55' },

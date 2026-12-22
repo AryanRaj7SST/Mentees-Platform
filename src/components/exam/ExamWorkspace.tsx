@@ -1,12 +1,13 @@
 'use client';
 
+import { ThemeToggle } from '@/components/ThemeToggle';
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { CodeEditor } from '@/components/editor/CodeEditor';
-import { PreviewFrame, type ConsoleLine } from '@/components/editor/PreviewFrame';
-import { ConsolePanel } from '@/components/editor/ConsolePanel';
+import { CodingEnvironment } from './CodingEnvironment';
+import { type ConsoleLine } from '@/components/editor/PreviewFrame';
+
 import { QuestionPanel, type StudentQuestion } from './QuestionPanel';
-import { TestResults, type RunOutcome } from './TestResults';
+import { type RunOutcome } from './TestResults';
 import { ExamTimer } from './ExamTimer';
 import {
   QuestionStatusDot,
@@ -25,37 +26,7 @@ import { useCameraMonitor } from '@/hooks/useCameraMonitor';
 import { cameraFailureMessage, requestCamera } from '@/lib/camera';
 import { apiPatch, apiPost, ApiError } from '@/lib/api';
 import { cn } from '@/lib/utils';
-import {
-  User,
-  Info,
-  ChevronUp,
-  ChevronDown,
-  ChevronLeft,
-  RotateCcw,
-  Eye,
-  EyeOff,
-  Maximize2,
-  AlertTriangle,
-  Settings,
-} from 'lucide-react';
-
-const LANGUAGE_ICONS: Record<string, string> = {
-  html: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg',
-  css: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/css3/css3-original.svg',
-  js: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg',
-  javascript: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/javascript/javascript-original.svg',
-  py: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg',
-  python: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/python/python-original.svg',
-  cpp: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/cplusplus/cplusplus-original.svg',
-  java: 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/java/java-original.svg',
-};
-
-const DEFAULT_ICON = 'https://cdn.jsdelivr.net/gh/devicons/devicon/icons/html5/html5-original.svg';
-
-function getLanguageIcon(langOrExt: string): string {
-  const key = langOrExt.toLowerCase();
-  return LANGUAGE_ICONS[key] ?? DEFAULT_ICON;
-}
+import { User, Info, ChevronUp, ChevronDown, ChevronLeft, AlertTriangle } from 'lucide-react';
 
 /* ------------------------------------------------------------------ types */
 
@@ -214,16 +185,14 @@ export function ExamWorkspace({
   const [clock, setClock] = React.useState({ msRemaining: 0, syncedAt: Date.now() });
   const [expired, setExpired] = React.useState(false);
   const [bookmarked, setBookmarked] = React.useState<Record<string, boolean>>({});
-  const [fullscreenPreview, setFullscreenPreview] = React.useState(false);
+
   const [currentView, setCurrentView] = React.useState<'workspace' | 'all'>('workspace');
-  const [showPreview, setShowPreview] = React.useState(true);
+
   const [bottomTab, setBottomTab] = React.useState<'tests' | 'output'>('tests');
   const [section1Expanded, setSection1Expanded] = React.useState(true);
 
   // Adjustable section dimensions
   const [leftWidth, setLeftWidth] = React.useState(510);
-  const [previewWidth, setPreviewWidth] = React.useState(380);
-  const [bottomHeight, setBottomHeight] = React.useState(240);
 
   // Auto-refresh preview on code changes (debounced 400ms)
   React.useEffect(() => {
@@ -699,13 +668,10 @@ export function ExamWorkspace({
     );
   }
 
-  const editorValue = pane === 'html' ? code.html : pane === 'css' ? code.css : code.js;
-  const language = pane === 'js' ? 'javascript' : pane;
-
   const attemptedCount = data.questions.filter((q) => q.attempt.status !== 'IN_PROGRESS').length;
 
   return (
-    <div className="flex h-screen flex-col bg-white font-sans text-slate-800">
+    <div className="student-ui flex h-screen flex-col bg-white font-sans text-slate-800">
       {/* ------------------------------------------------------------ top white header */}
       <header className="flex h-14 flex-shrink-0 select-none items-center justify-between border-b border-slate-200 bg-white px-5">
         <div className="flex min-w-0 items-center gap-3">
@@ -722,7 +688,8 @@ export function ExamWorkspace({
           </div>
         </div>
 
-        <div className="flex flex-shrink-0 items-center gap-2 sm:gap-6">
+        <div className="flex flex-shrink-0 items-center gap-2 sm:gap-4">
+          <ThemeToggle />
           {/* Circular Attempted Progress */}
           <div className="flex select-none items-center gap-2 text-xs font-medium text-slate-700">
             <span className="hidden h-3.5 w-3.5 flex-shrink-0 rounded-full border border-blue-600 sm:inline-block" />
@@ -971,333 +938,74 @@ export function ExamWorkspace({
               }}
             />
 
-            {/* Right: Frontend Environment (Top) + Test Cases & Output (Bottom) */}
-            <div className="flex min-w-0 flex-1 flex-col bg-[#10233d]">
-              {/* Upper Section: Frontend Environment */}
-              <div className="flex min-h-0 flex-1 flex-col bg-[#10233d]">
-                {/* Top Environment Header (White bar) */}
-                <div className="flex h-9 select-none items-center justify-between border-b border-slate-200 bg-white px-3 text-xs">
-                  <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-800">
-                    <span className="font-mono text-[12px] font-bold text-blue-600">&lt;/&gt;</span>
-                    Frontend Environment
+            <CodingEnvironment
+              editorId={attempt.id}
+              tests={slot.question.tests}
+              code={code}
+              setCode={setCode}
+              pane={pane}
+              setPane={setPane}
+              previewKey={previewKey}
+              consoleLines={consoleLines}
+              setConsoleLines={setConsoleLines}
+              pushConsole={pushConsole}
+              bottomTab={bottomTab}
+              setBottomTab={setBottomTab}
+              outcome={outcome}
+              running={running}
+              runError={runError}
+              runTests={runTests}
+              resetStarter={resetStarter}
+              locked={locked}
+              submitting={submitting}
+              isPasteAllowed={isPasteAllowed}
+              handlePasteAttempt={handlePasteAttempt}
+              flush={flush}
+              status={
+                <>
+                  {' '}
+                  <span>
+                    {saveState === 'saving'
+                      ? 'Saving…'
+                      : saveState === 'retrying'
+                        ? 'Not saved yet — retrying…'
+                        : saveState === 'error'
+                          ? "Couldn't save —"
+                          : 'Your Code is Saved'}
                   </span>
-                  <div className="flex items-center gap-4 text-slate-500">
+                  {saveState === 'error' && (
                     <button
                       type="button"
-                      onClick={resetStarter}
-                      disabled={locked}
-                      className="flex items-center gap-1 text-xs transition hover:text-slate-900"
-                      title="Reset to starter code"
+                      onClick={() => void retry()}
+                      className="ml-2 text-amber-400 underline transition hover:text-amber-300"
                     >
-                      <RotateCcw className="h-3.5 w-3.5" />
+                      Retry
                     </button>
-                    <button
-                      type="button"
-                      className="flex items-center gap-1 text-xs transition hover:text-slate-900"
-                      title="Settings"
-                    >
-                      <Settings className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFullscreenPreview((v) => !v)}
-                      className="flex items-center gap-1 text-[11px] transition hover:text-slate-900"
-                      title="Maximize Preview"
-                    >
-                      <Maximize2 className="h-3.5 w-3.5" />
-                      <span>Maximize</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Horizontal File Tabs Bar (Navy #142943) */}
-                <div className="flex h-8 select-none items-center justify-between border-b border-[#1b3456] bg-[#142943] px-2 text-xs">
-                  {/* File tabs */}
-                  <div className="flex h-full items-center">
-                    <button
-                      type="button"
-                      onClick={() => setPane('html')}
-                      className={cn(
-                        'flex h-full items-center gap-1.5 border-t-2 px-3 text-xs font-medium transition',
-                        pane === 'html'
-                          ? 'border-blue-500 bg-[#1b3456] text-white'
-                          : 'border-transparent text-slate-400 hover:text-slate-200',
-                      )}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={getLanguageIcon('html')}
-                        alt="HTML5"
-                        className="h-3.5 w-3.5 shrink-0 object-contain"
-                      />
-                      <span>index.html</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPane('css')}
-                      className={cn(
-                        'flex h-full items-center gap-1.5 border-t-2 px-3 text-xs font-medium transition',
-                        pane === 'css'
-                          ? 'border-blue-500 bg-[#1b3456] text-white'
-                          : 'border-transparent text-slate-400 hover:text-slate-200',
-                      )}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={getLanguageIcon('css')}
-                        alt="CSS3"
-                        className="h-3.5 w-3.5 shrink-0 object-contain"
-                      />
-                      <span>style.css</span>
-                    </button>
-                    {/* Always offered: a question may need JavaScript even with no starter JS. */}
-                    <button
-                      type="button"
-                      onClick={() => setPane('js')}
-                      className={cn(
-                        'flex h-full items-center gap-1.5 border-t-2 px-3 text-xs font-medium transition',
-                        pane === 'js'
-                          ? 'border-blue-500 bg-[#1b3456] text-white'
-                          : 'border-transparent text-slate-400 hover:text-slate-200',
-                      )}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={getLanguageIcon('js')}
-                        alt="JavaScript"
-                        className="h-3.5 w-3.5 shrink-0 object-contain"
-                      />
-                      <span>script.js</span>
-                    </button>
-                  </div>
-
-                  {/* Hide/Show Preview button */}
-                  <button
-                    type="button"
-                    onClick={() => setShowPreview((v) => !v)}
-                    className="flex items-center gap-1 px-2 py-0.5 text-[11px] text-slate-300 transition hover:text-white"
-                    title={showPreview ? 'Hide live preview' : 'Show live preview'}
-                  >
-                    {showPreview ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-                    <span>{showPreview ? 'Hide Preview' : 'Show Preview'}</span>
-                  </button>
-                </div>
-
-                {/* Editor & Preview Split */}
-                <div className="flex min-h-0 flex-1">
-                  {/* Code Area */}
-                  <div className="flex min-w-0 flex-1 flex-col bg-[#131f30]">
-                    <div className="min-h-0 flex-1">
-                      <CodeEditor
-                        key={`${attempt.id}-${pane}`}
-                        value={editorValue}
-                        language={language as 'html' | 'css' | 'javascript'}
-                        readOnly={locked}
-                        preventPaste={!locked && !isPasteAllowed}
-                        onPasteAttempt={handlePasteAttempt}
-                        onChange={(next) =>
-                          setCode((prev) => ({ ...prev, [pane === 'js' ? 'js' : pane]: next }))
-                        }
-                        onSaveShortcut={() => void flush()}
-                        onRunShortcut={() => void runTests()}
-                      />
-                    </div>
-                    {/* Status footer */}
-                    <div
-                      className="flex h-6 items-center justify-between border-t border-[#1a2d46] bg-[#0d1724] px-3 text-[11px] text-slate-400"
-                      role="status"
-                      aria-live="polite"
-                    >
-                      <span>
-                        {saveState === 'saving'
-                          ? 'Saving…'
-                          : saveState === 'retrying'
-                            ? 'Not saved yet — retrying…'
-                            : saveState === 'error'
-                              ? "Couldn't save —"
-                              : 'Your Code is Saved'}
-                      </span>
-                      {saveState === 'error' && (
-                        <button
-                          type="button"
-                          onClick={() => void retry()}
-                          className="ml-2 text-amber-400 underline transition hover:text-amber-300"
-                        >
-                          Retry
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Side-by-Side Live Preview */}
-                  {showPreview && (
-                    <ResizeHandle
-                      direction="horizontal"
-                      className="bg-[#10233d]"
-                      onResize={(delta) => {
-                        setPreviewWidth((w) => Math.max(240, Math.min(800, w - delta)));
-                      }}
-                    />
                   )}
-                  <div
-                    style={{
-                      width: `${previewWidth}px`,
-                      display: showPreview ? 'flex' : 'none',
-                    }}
-                    className="flex flex-shrink-0 flex-col border-l border-slate-200 bg-[#fff] p-3"
-                  >
-                    <div className="h-full w-full overflow-hidden rounded-[4px] border border-dashed border-[#b7b7b7] bg-[#fafafa]">
-                      <PreviewFrame
-                        html={code.html}
-                        css={code.css}
-                        js={code.js}
-                        refreshKey={previewKey}
-                        onConsole={pushConsole}
-                      />
-                    </div>
-                  </div>
-                </div>
+                </>
+              }
+            >
+              {' '}
+              {/* Bottom Submit Bar (Fixed Submit Code in bottom-right) */}
+              <div className="flex h-11 items-center justify-end border-t border-slate-200 bg-white px-4">
+                <button
+                  type="button"
+                  onClick={() => setConfirmSubmit(true)}
+                  disabled={locked || submitting}
+                  aria-busy={submitting || undefined}
+                  className="rounded-[4px] bg-[#0066d6] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0052b3] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {submitting
+                    ? 'Submitting…'
+                    : attempt.status === 'SUBMITTED'
+                      ? 'Resubmit Code'
+                      : 'Submit Code'}
+                </button>
               </div>
-
-              {/* Splitter: Environment vs Test Cases & Output */}
-              <ResizeHandle
-                direction="vertical"
-                onResize={(delta) => {
-                  setBottomHeight((h) => Math.max(140, Math.min(550, h - delta)));
-                }}
-              />
-
-              {/* Bottom Section: Test Cases & Output */}
-              <div
-                style={{ height: `${bottomHeight}px` }}
-                className="flex flex-shrink-0 flex-col border-t border-slate-200 bg-white"
-              >
-                {/* Tabs Header */}
-                <div className="flex h-9 select-none items-center justify-between border-b border-slate-200 bg-white px-4">
-                  <div className="flex items-center gap-6">
-                    <button
-                      type="button"
-                      onClick={() => setBottomTab('tests')}
-                      className={cn(
-                        'flex h-9 items-center gap-1.5 border-b-2 text-xs font-semibold transition',
-                        bottomTab === 'tests'
-                          ? 'border-blue-600 text-blue-600'
-                          : 'border-transparent text-slate-500 hover:text-slate-700',
-                      )}
-                    >
-                      <span>Test Cases</span>
-                      <span className="text-[11px] font-normal text-slate-400">
-                        (
-                        {outcome
-                          ? `${outcome.passedCount}/${outcome.totalCount}`
-                          : `0/${slot.question.tests.length}`}
-                        )
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBottomTab('output')}
-                      className={cn(
-                        'flex h-9 items-center gap-1.5 border-b-2 text-xs font-semibold transition',
-                        bottomTab === 'output'
-                          ? 'border-blue-600 text-blue-600'
-                          : 'border-transparent text-slate-500 hover:text-slate-700',
-                      )}
-                    >
-                      <span>Output</span>
-                      {consoleLines.length > 0 && (
-                        <span className="rounded-full bg-slate-200 px-1.5 text-[10px] text-slate-700">
-                          {consoleLines.length}
-                        </span>
-                      )}
-                    </button>
-                  </div>
-
-                  {/* Right actions: Expand icon & Run tests button */}
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => void runTests()}
-                      disabled={locked || running}
-                      aria-busy={running || undefined}
-                      className="inline-flex items-center gap-1.5 text-xs text-slate-500 transition hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
-                      title="Run test cases"
-                    >
-                      {running && <Spinner className="h-3 w-3" />}
-                      <span>{running ? 'Running…' : 'Run Tests'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      className="text-slate-400 hover:text-slate-600"
-                      title="Expand panel"
-                    >
-                      <Maximize2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Tabs Content */}
-                <div className="relative flex-1 overflow-auto">
-                  {bottomTab === 'tests' ? (
-                    <div className="h-full overflow-auto bg-white p-4">
-                      <TestResults
-                        outcome={outcome}
-                        running={running || submitting}
-                        error={runError}
-                        onRetry={() => void runTests()}
-                        expectedTests={slot.question.tests}
-                        theme="light"
-                      />
-                    </div>
-                  ) : (
-                    <div className="h-full bg-[#0d1724]">
-                      <ConsolePanel lines={consoleLines} onClear={() => setConsoleLines([])} />
-                    </div>
-                  )}
-                </div>
-
-                {/* Bottom Submit Bar (Fixed Submit Code in bottom-right) */}
-                <div className="flex h-11 items-center justify-end border-t border-slate-200 bg-white px-4">
-                  <button
-                    type="button"
-                    onClick={() => setConfirmSubmit(true)}
-                    disabled={locked || submitting}
-                    aria-busy={submitting || undefined}
-                    className="rounded-[4px] bg-[#0066d6] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0052b3] disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {submitting
-                      ? 'Submitting…'
-                      : attempt.status === 'SUBMITTED'
-                        ? 'Resubmit Code'
-                        : 'Submit Code'}
-                  </button>
-                </div>
-              </div>
-            </div>
+            </CodingEnvironment>
           </div>
         )}
       </div>
-
-      {/* Fullscreen Preview Modal */}
-      {fullscreenPreview ? (
-        <div className="fixed inset-0 z-50 flex flex-col bg-ink-950 p-4">
-          <div className="flex items-center justify-between pb-3">
-            <span className="text-sm font-semibold text-slate-200">Fullscreen Preview</span>
-            <Button size="sm" variant="secondary" onClick={() => setFullscreenPreview(false)}>
-              Close Fullscreen
-            </Button>
-          </div>
-          <div className="flex-1 overflow-hidden rounded-lg bg-white ring-1 ring-ink-700">
-            <PreviewFrame
-              html={code.html}
-              css={code.css}
-              js={code.js}
-              refreshKey={previewKey}
-              onConsole={pushConsole}
-            />
-          </div>
-        </div>
-      ) : null}
 
       <TabSwitchModal
         alert={sittingOpen ? alert : null}

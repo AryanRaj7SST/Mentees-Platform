@@ -81,6 +81,7 @@ export function StatusDot({ status }: { status: DotStatus }) {
 }
 
 export function TestResults({
+  ungraded = false,
   outcome,
   running,
   error,
@@ -88,6 +89,7 @@ export function TestResults({
   theme = 'light',
   onRetry,
 }: {
+  ungraded?: boolean;
   outcome: RunOutcome | null;
   running: boolean;
   error: string | null;
@@ -158,10 +160,12 @@ export function TestResults({
           >
             {outcome.passedCount}/{outcome.totalCount} passed
           </span>
-          <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>
-            • Score: {displayMarks(outcome.score)}/{displayMarks(outcome.maxScore)} (
-            {displayMarks(outcome.percentage)}%)
-          </span>
+          {!ungraded && (
+            <span className={isLight ? 'text-slate-600' : 'text-slate-300'}>
+              • Score: {displayMarks(outcome.score)}/{displayMarks(outcome.maxScore)} (
+              {displayMarks(outcome.percentage)}%)
+            </span>
+          )}
           <span className="ml-auto font-mono text-[11px] text-slate-400">
             {formatDuration(outcome.durationMs)}
           </span>
@@ -210,7 +214,7 @@ export function TestResults({
                     <div className="min-w-0 flex-1">
                       <p
                         className={cn(
-                          'text-xs font-medium',
+                          'text-sm font-medium',
                           !running && t.passed === true
                             ? isLight
                               ? 'text-emerald-800'
@@ -263,12 +267,14 @@ export function TestResults({
                     </div>
 
                     {/* Points */}
-                    <span className="shrink-0 whitespace-nowrap font-mono text-xs text-slate-400">
-                      {!running && t.passed !== null
-                        ? `${displayMarks(t.pointsAwarded)}/${displayMarks(t.points)}`
-                        : displayMarks(t.points)}{' '}
-                      pts
-                    </span>
+                    {!ungraded && (
+                      <span className="shrink-0 whitespace-nowrap font-mono text-xs text-slate-400">
+                        {!running && t.passed !== null
+                          ? `${displayMarks(t.pointsAwarded)}/${displayMarks(t.points)}`
+                          : displayMarks(t.points)}{' '}
+                        pts
+                      </span>
+                    )}
                   </div>
                 </li>
               );
