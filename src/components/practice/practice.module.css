@@ -1,0 +1,68 @@
+@media (prefers-reduced-motion: no-preference) {
+  .enter {
+    animation: enter 200ms ease-out;
+  }
+  .rows {
+    animation: reveal 160ms ease-out;
+  }
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.diff :global(.cm-mergeView) {
+  height: 100%;
+  overscroll-behavior: contain;
+}
+.diff :global(.cm-mergeViewEditors),
+.diff :global(.cm-editor) {
+  min-height: 100%;
+}
+.diff :global(.cm-mergeViewEditor:first-child) {
+  border-right: 1px solid #415371;
+}
+.diff :global(.cm-merge-a .cm-changedLine) {
+  background-color: #442035;
+}
+.diff :global(.cm-merge-b .cm-changedLine) {
+  background-color: #0f3838;
+}
+.diff :global(.cm-merge-a .cm-changedText) {
+  background: #592339;
+}
+.diff :global(.cm-merge-b .cm-changedText) {
+  background: #124741;
+}
+@media (max-width: 767px) {
+  .diff[data-side='mine'] :global(.cm-mergeViewEditor:last-child),
+  .diff[data-side='example'] :global(.cm-mergeViewEditor:first-child) {
+    position: absolute;
+    visibility: hidden;
+    width: 100%;
+  }
+  .diff :global(.cm-mergeViewEditors) {
+    position: relative;
+  }
+  .diff :global(.cm-mergeSpacer) {
+    display: none;
+  }
+}
+
+.diff :global(.cm-line > span) {
+  filter: brightness(1.25);
+}
