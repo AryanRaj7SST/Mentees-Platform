@@ -89,7 +89,7 @@ function TestCard({ test, practice }: { test: StudentTest; practice: PracticeLin
         ].map((item) => (
           <div key={item.label} className="rounded-md border border-slate-200 bg-slate-50 px-2 py-2">
             <dd className="text-lg font-semibold text-slate-900">{item.value}</dd>
-            <dt className="text-[11px] uppercase tracking-wide text-slate-500">{item.label}</dt>
+            <dt className="text-xs text-slate-500">{item.label}</dt>
           </div>
         ))}
       </dl>
@@ -223,9 +223,9 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-xl font-semibold text-slate-900">Hello, {user.name?.split(' ')[0] ?? 'there'}</h1>
+        <h1 className="text-3xl font-semibold text-slate-900">Exams</h1>
         <p className="mt-1 text-sm text-slate-600">
-          Read the rules before you start: the timer does not pause, and your work is saved automatically.
+          Review the rules before starting. The timer runs continuously and your work saves automatically.
         </p>
       </div>
 

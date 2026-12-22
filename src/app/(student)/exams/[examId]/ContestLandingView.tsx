@@ -61,9 +61,9 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
         : 'Open Window';
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      {/* 1. Sticky Header */}
-      <header className="shadow-xs sticky top-0 z-30 border-b border-slate-200 bg-white">
+    <div className="min-h-screen">
+      {/* Contest header */}
+      <header className="relative z-20 border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
           {/* Left: Brand Logo + Title + Contest Switcher Dropdown, Date, Mandatory Badge */}
           <div className="flex min-w-0 items-center gap-3">
@@ -75,7 +75,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
             <div className="flex min-w-0 flex-col gap-0.5">
               <div className="flex items-center gap-2">
                 <details className="relative">
-                  <summary className="flex cursor-pointer list-none items-center gap-1.5 text-base font-bold text-slate-900 hover:text-blue-600 sm:text-lg">
+                  <summary className="flex cursor-pointer list-none items-center gap-1.5 text-base font-semibold text-slate-900 hover:text-blue-600 sm:text-lg">
                     <span className="max-w-[200px] truncate sm:max-w-md">{exam.title}</span>
                     <svg
                       className="h-4 w-4 shrink-0 text-slate-500"
@@ -87,9 +87,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
                     </svg>
                   </summary>
                   <div className="absolute left-0 z-50 mt-1 w-64 rounded-md border border-slate-200 bg-white py-1 shadow-lg ring-1 ring-black/5">
-                    <div className="px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-slate-400">
-                      Switch Contest
-                    </div>
+                    <div className="px-3 py-1.5 text-xs font-semibold text-slate-400">Switch Contest</div>
                     {studentContests.map((c) => (
                       <button
                         key={c.id}
@@ -136,7 +134,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
 
             {/* Stat Card 1: Rank */}
             <div className="hidden min-w-[90px] flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-center sm:flex">
-              <div className="flex items-center gap-1 text-xs font-bold text-slate-800">
+              <div className="flex items-center gap-1 text-xs font-semibold text-slate-800">
                 <span className="text-amber-500">🏆</span>
                 <span>{rankData?.rank ? `#${rankData.rank}` : '--'}</span>
               </div>
@@ -150,7 +148,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
 
             {/* Stat Card 2: Score */}
             <div className="hidden min-w-[90px] flex-col items-center justify-center rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-center sm:flex">
-              <div className="flex items-center gap-1 text-xs font-bold text-slate-800">
+              <div className="flex items-center gap-1 text-xs font-semibold text-slate-800">
                 <span className="text-blue-500">⏱</span>
                 <span>{rankData ? `${rankData.score} / ${rankData.maxScore}` : '-- / --'}</span>
               </div>
@@ -205,7 +203,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
         {/* Tab 2: Notes */}
         {activeTab === 'notes' && (
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-base font-bold text-slate-900">Contest Notes</h2>
+            <h2 className="mb-4 text-base font-semibold text-slate-900">Contest Notes</h2>
             {exam.notesMd ? (
               <MarkdownRenderer text={exam.notesMd} />
             ) : (
@@ -217,7 +215,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
         {/* Tab 3: Instructor Info */}
         {activeTab === 'instructor' && (
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-base font-bold text-slate-900">Instructor Information</h2>
+            <h2 className="mb-4 text-base font-semibold text-slate-900">Instructor Information</h2>
             {exam.instructorInfoMd ? (
               <MarkdownRenderer text={exam.instructorInfoMd} />
             ) : (
@@ -249,7 +247,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="mb-4 flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-slate-900">Your Attempts</h2>
+                  <h2 className="text-base font-semibold text-slate-900">Your Attempts</h2>
                   <p className="text-xs text-slate-500">
                     You have {exam.maxAttempts} {exam.maxAttempts === 1 ? 'Attempt' : 'Attempts'} to clear the
                     Contest
@@ -309,7 +307,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
 
             {/* 5. "Benefits of Contests" */}
             <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
+              <div className="mb-4 flex items-center gap-2 text-base font-semibold text-slate-900">
                 <span className="text-emerald-600">📈</span>
                 <h2>Benefits of Contests</h2>
               </div>
@@ -342,11 +340,11 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
                 onClick={() => setInstructionsOpen(!instructionsOpen)}
                 className="flex w-full items-center justify-between text-left"
               >
-                <div className="flex items-center gap-2 text-base font-bold text-slate-900">
+                <div className="flex items-center gap-2 text-base font-semibold text-slate-900">
                   <span className="text-blue-600">📋</span>
                   <span>Test Instructions</span>
                 </div>
-                <span className="font-bold text-slate-400">{instructionsOpen ? '▲' : '▼'}</span>
+                <span className="font-semibold text-slate-400">{instructionsOpen ? '▲' : '▼'}</span>
               </button>
 
               {instructionsOpen && (
@@ -355,13 +353,13 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
                   <div className="space-y-4">
                     <div className="flex gap-4">
                       <div className="flex flex-col items-center">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">
                           1
                         </span>
                         <div className="my-1 w-0.5 grow bg-slate-200" />
                       </div>
                       <div className="pb-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">General</h4>
+                        <h4 className="text-xs font-semibold text-slate-800">General</h4>
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">
                           This is a timed test. Please keep track of the time remaining at the top of the
                           page. If you feel the question is unclear, try out different inputs and check the
@@ -372,15 +370,13 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
 
                     <div className="flex gap-4">
                       <div className="flex flex-col items-center">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">
                           2
                         </span>
                         <div className="my-1 w-0.5 grow bg-slate-200" />
                       </div>
                       <div className="pb-4">
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
-                          Code Implementation
-                        </h4>
+                        <h4 className="text-xs font-semibold text-slate-800">Code Implementation</h4>
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">
                           You only need to implement the given function. Do not read input; instead use the
                           arguments passed to the function. Do not print the output; instead return values as
@@ -391,12 +387,12 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
 
                     <div className="flex gap-4">
                       <div className="flex flex-col items-center">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-bold text-blue-700">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-xs font-semibold text-blue-700">
                           3
                         </span>
                       </div>
                       <div>
-                        <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                        <h4 className="text-xs font-semibold text-slate-800">
                           Plagiarism & Integrity Monitoring
                         </h4>
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">
@@ -422,7 +418,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
             {similarContests.length > 0 && (
               <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
                 <div className="mb-4 flex items-center justify-between">
-                  <h2 className="text-base font-bold text-slate-900">Similar Contests</h2>
+                  <h2 className="text-base font-semibold text-slate-900">Similar Contests</h2>
                   <span className="text-xs text-slate-400">Scroll to explore</span>
                 </div>
                 <div className="flex gap-4 overflow-x-auto pb-2">
@@ -433,7 +429,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
                     >
                       <div>
                         <div className="mb-2 flex items-center justify-between gap-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                          <span className="text-[10px] font-semibold text-slate-500">
                             {c.availability === 'ENDED' ? 'Past' : 'Available'}
                           </span>
                           {c.mandatory && (
@@ -442,7 +438,7 @@ export function ContestLandingView({ data, user: _user }: ContestLandingViewProp
                             </span>
                           )}
                         </div>
-                        <h3 className="truncate text-sm font-bold text-slate-900" title={c.title}>
+                        <h3 className="truncate text-sm font-semibold text-slate-900" title={c.title}>
                           {c.title}
                         </h3>
                         <p className="mt-1 text-xs text-slate-500">Duration: {c.durationMinutes} mins</p>
@@ -504,7 +500,7 @@ function HeroCard({
   };
 
   return (
-    <div className="shadow-xs relative overflow-hidden rounded-2xl border border-sky-100 bg-gradient-to-b from-blue-50/60 via-sky-50/30 to-white p-6 sm:p-8">
+    <div className="relative overflow-hidden rounded-lg border border-slate-200 bg-white p-6 sm:p-8">
       <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
         {/* Left Column: State Pill, Title, Subtitle, Chips, Buttons */}
         <div className="flex-1 space-y-4">
@@ -533,7 +529,7 @@ function HeroCard({
             {studentState === 'LIVE' && (
               <Link
                 href={`/exam/${examId}`}
-                className="inline-flex items-center justify-center rounded-lg bg-[#0D5BFF] px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
+                className="inline-flex items-center justify-center rounded-lg bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700"
               >
                 {canResume ? 'Resume Contest' : 'Start Contest'}
               </Link>
@@ -544,7 +540,7 @@ function HeroCard({
               practiceAttemptId && (
                 <Link
                   href={`/practice/${practiceAttemptId}`}
-                  className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700"
+                  className="inline-flex items-center justify-center rounded-lg bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
                 >
                   Practice Mode
                 </Link>
@@ -554,7 +550,7 @@ function HeroCard({
               <button
                 type="button"
                 disabled
-                className="inline-flex cursor-not-allowed items-center justify-center rounded-lg bg-slate-300 px-6 py-2.5 text-sm font-bold text-slate-600"
+                className="inline-flex cursor-not-allowed items-center justify-center rounded-lg bg-slate-300 px-6 py-2.5 text-sm font-semibold text-slate-600"
               >
                 Upcoming Contest
               </button>
@@ -562,7 +558,7 @@ function HeroCard({
 
             <Link
               href={`/exams/${examId}/leaderboard`}
-              className="inline-flex items-center gap-1 px-2 py-2 text-sm font-bold text-blue-600 hover:underline"
+              className="inline-flex items-center gap-1 px-2 py-2 text-sm font-semibold text-blue-600 hover:underline"
             >
               <span>View Leaderboard</span>
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -616,7 +612,7 @@ function HeroCard({
 function StateBadge({ state }: { state: ContestStudentState }) {
   if (state === 'LIVE') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+      <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
         <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
         Live Now
       </span>
@@ -625,7 +621,7 @@ function StateBadge({ state }: { state: ContestStudentState }) {
 
   if (state === 'MISSED') {
     return (
-      <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-600">
+      <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-600">
         Contest Missed
       </span>
     );
@@ -633,7 +629,7 @@ function StateBadge({ state }: { state: ContestStudentState }) {
 
   if (state === 'COMPLETED' || state === 'SUBMITTED') {
     return (
-      <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+      <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
         Completed
       </span>
     );
@@ -641,14 +637,14 @@ function StateBadge({ state }: { state: ContestStudentState }) {
 
   if (state === 'REVOKED') {
     return (
-      <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-bold text-rose-700">
+      <span className="inline-flex items-center rounded-full border border-rose-200 bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700">
         Access Revoked
       </span>
     );
   }
 
   return (
-    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-bold text-slate-700">
+    <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
       Upcoming
     </span>
   );

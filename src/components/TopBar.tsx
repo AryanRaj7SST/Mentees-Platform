@@ -80,22 +80,26 @@ export function TopBar({ user, title, variant = 'default' }: TopBarProps) {
 
   return (
     <header className="shadow-xs sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-2.5">
-        <Link href={user.role === 'ADMIN' ? '/admin' : '/dashboard'} className="flex items-center gap-2.5">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2 px-4 py-2.5 sm:gap-4">
+        <Link href={user.role === 'ADMIN' ? '/admin' : '/home'} className="flex items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/scaler-logo.png" alt="Scaler" className="h-7 w-auto object-contain" />
           <span className="text-slate-300">|</span>
           <span className="text-sm font-semibold text-slate-900">{title}</span>
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-1 text-sm">
+        <nav
+          aria-label="Main"
+          className="order-last flex w-full items-center gap-1 text-sm md:order-none md:w-auto"
+        >
           {(user.role === 'ADMIN'
             ? [
                 { href: '/admin', label: 'Admin' },
-                { href: '/dashboard', label: 'Student view' },
+                { href: '/home', label: 'Student view' },
               ]
             : [
-                { href: '/dashboard', label: 'Dashboard' },
+                { href: '/practice', label: 'Practice' },
+                { href: '/dashboard', label: 'Exams' },
                 { href: '/exams', label: 'My results' },
               ]
           ).map((l) => (

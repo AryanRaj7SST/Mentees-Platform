@@ -1,3 +1,4 @@
+import { ThemeToggle } from '@/components/ThemeToggle';
 import { redirect } from 'next/navigation';
 import { getSessionUser } from '@/lib/authz';
 import { signIn } from '@/lib/auth';
@@ -24,7 +25,7 @@ export default async function LoginPage({
   searchParams: Promise<{ error?: string; callbackUrl?: string }>;
 }) {
   const user = await getSessionUser();
-  if (user) redirect(user.role === 'ADMIN' ? '/admin' : '/dashboard');
+  if (user) redirect(user.role === 'ADMIN' ? '/admin' : '/home');
 
   const params = await searchParams;
   const message = params.error ? (ERRORS[params.error] ?? ERRORS.AccessDenied) : null;
@@ -40,7 +41,10 @@ export default async function LoginPage({
   }
 
   return (
-    <main id="main" className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <main id="main" className="student-ui flex min-h-screen items-center justify-center bg-slate-50 px-4">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-8 shadow-sm">
         <div className="mb-6 text-center">
           <div className="mb-4 flex items-center justify-center">

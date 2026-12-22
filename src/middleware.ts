@@ -12,7 +12,14 @@ import { NextResponse, type NextRequest } from 'next/server';
  * Never weaken a server-side check because this file already redirected.
  */
 
-const PROTECTED = [/^\/dashboard/, /^\/exams(\/|$)/, /^\/exam\//, /^\/admin(\/|$)/, /^\/results(\/|$)/];
+const PROTECTED = [
+  /^\/(home|practice)(\/|$)/,
+  /^\/dashboard/,
+  /^\/exams(\/|$)/,
+  /^\/exam\//,
+  /^\/admin(\/|$)/,
+  /^\/results(\/|$)/,
+];
 
 function hasSessionCookie(req: NextRequest): boolean {
   // Auth.js v5 names the cookie `authjs.session-token`, or
@@ -38,5 +45,13 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/exams/:path*', '/exam/:path*', '/admin/:path*', '/results/:path*'],
+  matcher: [
+    '/home/:path*',
+    '/practice/:path*',
+    '/dashboard/:path*',
+    '/exams/:path*',
+    '/exam/:path*',
+    '/admin/:path*',
+    '/results/:path*',
+  ],
 };
