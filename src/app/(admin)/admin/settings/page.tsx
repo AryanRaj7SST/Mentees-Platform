@@ -54,13 +54,7 @@ export default async function SettingsPage() {
   const enabledRunners = pool.runners.filter((r) => !r.disabled);
   const upCount = enabledRunners.filter((r) => r.ok).length;
   const allOff = pool.runners.length > 0 && enabledRunners.length === 0;
-  const tone = allOff
-    ? 'neutral'
-    : pool.status === 'ok'
-      ? 'ok'
-      : pool.status === 'degraded'
-        ? 'warn'
-        : 'bad';
+  const tone = allOff ? 'neutral' : pool.status === 'ok' ? 'ok' : pool.status === 'degraded' ? 'warn' : 'bad';
   const label = allOff
     ? `Runners off (${pool.runners.length})`
     : pool.status === 'ok'
@@ -95,7 +89,9 @@ export default async function SettingsPage() {
                     ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
                     : 'border-rose-200 bg-rose-50 text-rose-700'
               }`}
-              title={r.disabled ? 'Off (disabled in /admin/runners)' : (r.detail ?? (r.ok ? 'healthy' : 'down'))}
+              title={
+                r.disabled ? 'Off (disabled in /admin/runners)' : (r.detail ?? (r.ok ? 'healthy' : 'down'))
+              }
             >
               <span
                 className={`h-1.5 w-1.5 rounded-full ${

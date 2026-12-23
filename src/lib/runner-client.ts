@@ -366,9 +366,7 @@ export async function runnerPoolHealth(): Promise<RunnerPoolHealthResult> {
         return { host, ok: true, detail: 'Off', disabled: true };
       }
 
-      const candidateUrls = buildCandidateUrls(rUrl, '/health').filter(
-        (url) => !disabledHealthUrls.has(url),
-      );
+      const candidateUrls = buildCandidateUrls(rUrl, '/health').filter((url) => !disabledHealthUrls.has(url));
 
       let lastDetail = 'unreachable';
       let active: number | undefined;

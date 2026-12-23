@@ -322,7 +322,10 @@ describe('health checks with runner_settings', () => {
     expect((await runnerPoolHealth()).runners[0]).toMatchObject({ disabled: true, detail: 'Off' });
     expect(probe.mock.calls.map(([url]) => url)).toEqual([second + '/health', second + '/auth-check']);
     expect(probe).toHaveBeenCalledWith(second + '/health', expect.objectContaining({ redirect: 'error' }));
-    expect(probe).toHaveBeenCalledWith(second + '/auth-check', expect.objectContaining({ redirect: 'error' }));
+    expect(probe).toHaveBeenCalledWith(
+      second + '/auth-check',
+      expect.objectContaining({ redirect: 'error' }),
+    );
   });
 
   it('skips a loopback fallback if that URL is disabled', async () => {
@@ -374,7 +377,9 @@ describe('health checks with runner_settings', () => {
 
   it('unreadable settings: checks all configured runners as before', async () => {
     db.runnerSetting.findMany.mockRejectedValue(new Error('DB unreachable'));
-    const probe = vi.fn(async (_url: string) => new Response(JSON.stringify({ status: 'ok' }), { status: 200 }));
+    const probe = vi.fn(
+      async (_url: string) => new Response(JSON.stringify({ status: 'ok' }), { status: 200 }),
+    );
     vi.stubGlobal('fetch', probe);
 
     const pool = await runnerPoolHealth();
