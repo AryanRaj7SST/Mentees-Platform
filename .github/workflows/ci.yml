@@ -18,7 +18,7 @@ concurrency:
 jobs:
   app:
     name: App — typecheck, lint, unit tests, build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     services:
       postgres:
         image: postgres:16-alpine
@@ -84,7 +84,7 @@ jobs:
 
   runner:
     name: Runner — typecheck + unit tests + image build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     defaults:
       run:
@@ -136,7 +136,7 @@ jobs:
 
   e2e-public:
     name: E2E — unauthenticated tier
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [app]
     services:
       postgres:

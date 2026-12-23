@@ -38,13 +38,7 @@ async function RunnerBadge() {
   const enabledRunners = pool.runners.filter((r) => !r.disabled);
   const upCount = enabledRunners.filter((r) => r.ok).length;
   const allOff = pool.runners.length > 0 && enabledRunners.length === 0;
-  const tone = allOff
-    ? 'neutral'
-    : pool.status === 'ok'
-      ? 'ok'
-      : pool.status === 'degraded'
-        ? 'warn'
-        : 'bad';
+  const tone = allOff ? 'neutral' : pool.status === 'ok' ? 'ok' : pool.status === 'degraded' ? 'warn' : 'bad';
   const label = allOff
     ? `Runners off (${pool.runners.length})`
     : pool.status === 'ok'
@@ -69,7 +63,9 @@ async function RunnerBadge() {
                     ? 'bg-emerald-50 text-emerald-700'
                     : 'bg-rose-50 text-rose-700',
               )}
-              title={r.disabled ? 'Off (disabled in /admin/runners)' : (r.detail ?? (r.ok ? 'healthy' : 'down'))}
+              title={
+                r.disabled ? 'Off (disabled in /admin/runners)' : (r.detail ?? (r.ok ? 'healthy' : 'down'))
+              }
             >
               <span
                 className={cn(
@@ -121,11 +117,7 @@ async function RunnerAlert() {
             <span
               key={r.host}
               className={
-                r.disabled
-                  ? 'text-slate-600'
-                  : r.ok
-                    ? 'text-emerald-700'
-                    : 'font-semibold text-rose-700'
+                r.disabled ? 'text-slate-600' : r.ok ? 'text-emerald-700' : 'font-semibold text-rose-700'
               }
             >
               {r.host}: {r.disabled ? 'Off' : r.ok ? 'online' : (r.detail ?? 'down')}
