@@ -57,6 +57,7 @@ const NAV: NavGroup[] = [
     label: 'System',
     links: [
       { href: '/admin/settings', label: 'Settings' },
+      { href: '/admin/runners', label: 'Runners' },
       { href: '/admin/audit-logs', label: 'Audit logs' },
       { href: '/admin/test-logs', label: 'Runner logs' },
     ],

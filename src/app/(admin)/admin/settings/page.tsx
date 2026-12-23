@@ -51,12 +51,22 @@ export default async function SettingsPage() {
     { label: 'Environment', value: env.isProduction ? 'production' : 'development' },
   ];
 
-  const tone = pool.status === 'ok' ? 'ok' : pool.status === 'degraded' ? 'warn' : 'bad';
-  const label =
-    pool.status === 'ok'
-      ? `Runner online${pool.runners.length > 1 ? ` (${pool.runners.length})` : ''}`
+  const enabledRunners = pool.runners.filter((r) => !r.disabled);
+  const upCount = enabledRunners.filter((r) => r.ok).length;
+  const allOff = pool.runners.length > 0 && enabledRunners.length === 0;
+  const tone = allOff
+    ? 'neutral'
+    : pool.status === 'ok'
+      ? 'ok'
       : pool.status === 'degraded'
-        ? `Runner degraded (${pool.runners.filter((r) => r.ok).length}/${pool.runners.length})`
+        ? 'warn'
+        : 'bad';
+  const label = allOff
+    ? `Runners off (${pool.runners.length})`
+    : pool.status === 'ok'
+      ? `Runner online${enabledRunners.length > 1 ? ` (${enabledRunners.length})` : ''}`
+      : pool.status === 'degraded'
+        ? `Runner degraded (${upCount}/${enabledRunners.length})`
         : 'Runner offline';
 
   return (
@@ -79,14 +89,20 @@ export default async function SettingsPage() {
             <span
               key={r.host}
               className={`inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-xs ${
-                r.ok
-                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
-                  : 'border-rose-200 bg-rose-50 text-rose-700'
+                r.disabled
+                  ? 'border-slate-200 bg-slate-50 text-slate-600'
+                  : r.ok
+                    ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                    : 'border-rose-200 bg-rose-50 text-rose-700'
               }`}
-              title={r.detail ?? (r.ok ? 'healthy' : 'down')}
+              title={r.disabled ? 'Off (disabled in /admin/runners)' : (r.detail ?? (r.ok ? 'healthy' : 'down'))}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${r.ok ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-              {r.host}: {r.ok ? 'online' : (r.detail ?? 'down')}
+              <span
+                className={`h-1.5 w-1.5 rounded-full ${
+                  r.disabled ? 'bg-slate-400' : r.ok ? 'bg-emerald-500' : 'bg-rose-500'
+                }`}
+              />
+              {r.host}: {r.disabled ? 'Off' : r.ok ? 'online' : (r.detail ?? 'down')}
             </span>
           ))}
         </div>

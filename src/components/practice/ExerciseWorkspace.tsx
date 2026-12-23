@@ -10,6 +10,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight } from 'lucide-react';
 import { CodingEnvironment } from '@/components/exam/CodingEnvironment';
 import { QuestionPanel } from '@/components/exam/QuestionPanel';
 import { ResizeHandle } from '@/components/ui';
+import { useToast } from '@/components/ui/Toast';
 import type { ConsoleLine } from '@/components/editor/PreviewFrame';
 import type { RunOutcome } from '@/components/exam/TestResults';
 import type { Exercise } from './library';
@@ -44,9 +45,12 @@ export function ExerciseWorkspace({
   const params = useSearchParams();
   const suffix = params.size ? '?' + params.toString() : '';
   const storageKey = 'practice:v1:' + userId + ':' + id;
+  const revealedKey = 'revealed:v1:' + userId + ':' + id;
+  const toast = useToast();
   const [code, setCode] = React.useState<Code>({ html, css, js });
   const [comparing, setComparing] = React.useState(false);
-  const [backup, setBackup] = React.useState<Code | null>(null);
+  const [backup, setBackup] = React.useState<{ code: Code; revealed: boolean } | null>(null);
+  const [revealed, setRevealed] = React.useState(false);
   const [ready, setReady] = React.useState(false);
   const [saved, setSaved] = React.useState(false);
   const [pane, setPane] = React.useState<keyof Code>('js');
@@ -60,7 +64,26 @@ export function ExerciseWorkspace({
   const [width, setWidth] = React.useState(420);
   const active = React.useRef<AbortController | null>(null);
   const tests = checks.map(([name], i) => ({ name, id: id + '-' + i, points: 0 }));
+  const setRevealedFlag = React.useCallback(
+    (value: boolean) => {
+      setRevealed(value);
+      try {
+        localStorage.setItem(revealedKey, value ? 'yes' : 'no');
+      } catch {
+        /* Storage may be disabled; React state still tracks the flag. */
+      }
+    },
+    [revealedKey],
+  );
+  const handlePasteAttempt = React.useCallback(() => {
+    toast.push('Pasting is disabled. Type the code yourself.', 'error');
+  }, [toast]);
   React.useEffect(() => {
+    try {
+      setRevealed(localStorage.getItem(revealedKey) === 'yes');
+    } catch {
+      /* Storage may be disabled. Keep the editor available. */
+    }
     try {
       const draft = JSON.parse(localStorage.getItem(storageKey) ?? 'null');
       if (draft && ['html', 'css', 'js'].every((k) => typeof draft[k] === 'string')) {
@@ -72,7 +95,7 @@ export function ExerciseWorkspace({
     }
     setReady(true);
     return () => active.current?.abort();
-  }, [storageKey, topic, js]);
+  }, [storageKey, revealedKey, topic, js]);
   const save = React.useCallback(() => {
     try {
       localStorage.setItem(storageKey, JSON.stringify(code));
@@ -101,10 +124,17 @@ export function ExerciseWorkspace({
       if (!controller.signal.aborted) {
         setOutcome(result);
         if (result.totalCount && !result.failedCount) {
-          try {
-            localStorage.setItem('solved:v1:' + userId + ':' + id, 'yes');
-          } catch {
-            /* Session-only feedback still works. */
+          if (revealed) {
+            toast.push(
+              'Not counted: you used the example solution. Reset to starter code and type it yourself.',
+              'error',
+            );
+          } else {
+            try {
+              localStorage.setItem('solved:v1:' + userId + ':' + id, 'yes');
+            } catch {
+              /* Session-only feedback still works. */
+            }
           }
         }
       }
@@ -126,6 +156,7 @@ export function ExerciseWorkspace({
     if (!window.confirm('Replace this practice draft with the starter code?')) return;
     setBackup(null);
     replaceFiles({ html, css, js });
+    setRevealedFlag(false);
   }
   if (!ready) return <ExerciseLoading />;
   return (
@@ -136,8 +167,9 @@ export function ExerciseWorkspace({
           example={{ html, css, js: exercise.solution }}
           onKeep={() => setComparing(false)}
           onReplace={() => {
-            setBackup(code);
+            setBackup((prev) => prev ?? { code, revealed });
             replaceFiles({ html, css, js: exercise.solution });
+            setRevealedFlag(true);
             setComparing(false);
           }}
         />
@@ -187,7 +219,8 @@ export function ExerciseWorkspace({
             onUndo={
               backup
                 ? () => {
-                    replaceFiles(backup);
+                    replaceFiles(backup.code);
+                    setRevealedFlag(backup.revealed);
                     setBackup(null);
                   }
                 : undefined
@@ -217,6 +250,8 @@ export function ExerciseWorkspace({
         />
         <CodingEnvironment
           ungraded
+          isPasteAllowed={false}
+          handlePasteAttempt={handlePasteAttempt}
           editorId={id}
           tests={tests}
           code={code}

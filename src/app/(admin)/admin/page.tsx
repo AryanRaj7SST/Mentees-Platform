@@ -35,12 +35,22 @@ const getRunnerPoolHealth = cache((): Promise<RunnerPoolHealthResult> =>
 
 async function RunnerBadge() {
   const pool = await getRunnerPoolHealth();
-  const tone = pool.status === 'ok' ? 'ok' : pool.status === 'degraded' ? 'warn' : 'bad';
-  const label =
-    pool.status === 'ok'
-      ? `Runner online${pool.runners.length > 1 ? ` (${pool.runners.length})` : ''}`
+  const enabledRunners = pool.runners.filter((r) => !r.disabled);
+  const upCount = enabledRunners.filter((r) => r.ok).length;
+  const allOff = pool.runners.length > 0 && enabledRunners.length === 0;
+  const tone = allOff
+    ? 'neutral'
+    : pool.status === 'ok'
+      ? 'ok'
       : pool.status === 'degraded'
-        ? `Runner degraded (${pool.runners.filter((r) => r.ok).length}/${pool.runners.length})`
+        ? 'warn'
+        : 'bad';
+  const label = allOff
+    ? `Runners off (${pool.runners.length})`
+    : pool.status === 'ok'
+      ? `Runner online${enabledRunners.length > 1 ? ` (${enabledRunners.length})` : ''}`
+      : pool.status === 'degraded'
+        ? `Runner degraded (${upCount}/${enabledRunners.length})`
         : 'Runner offline';
 
   return (
@@ -53,13 +63,22 @@ async function RunnerBadge() {
               key={r.host}
               className={cn(
                 'inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px]',
-                r.ok ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700',
+                r.disabled
+                  ? 'bg-slate-100 text-slate-600'
+                  : r.ok
+                    ? 'bg-emerald-50 text-emerald-700'
+                    : 'bg-rose-50 text-rose-700',
               )}
-              title={r.detail ?? (r.ok ? 'healthy' : 'down')}
+              title={r.disabled ? 'Off (disabled in /admin/runners)' : (r.detail ?? (r.ok ? 'healthy' : 'down'))}
             >
-              <span className={cn('h-1.5 w-1.5 rounded-full', r.ok ? 'bg-emerald-500' : 'bg-rose-500')} />
+              <span
+                className={cn(
+                  'h-1.5 w-1.5 rounded-full',
+                  r.disabled ? 'bg-slate-400' : r.ok ? 'bg-emerald-500' : 'bg-rose-500',
+                )}
+              />
               {r.host}
-              {r.active !== undefined ? ` (${r.active})` : ''}
+              {r.disabled ? ': Off' : r.active !== undefined ? ` (${r.active})` : ''}
             </span>
           ))}
         </div>
@@ -72,7 +91,8 @@ async function RunnerAlert() {
   const pool = await getRunnerPoolHealth();
   if (pool.status === 'ok') return null;
   const isDown = pool.status === 'down';
-  const upCount = pool.runners.filter((r) => r.ok).length;
+  const enabledRunners = pool.runners.filter((r) => !r.disabled);
+  const upCount = enabledRunners.filter((r) => r.ok).length;
 
   return (
     <div
@@ -91,15 +111,24 @@ async function RunnerAlert() {
         </>
       ) : (
         <>
-          Runner pool is degraded ({upCount}/{pool.runners.length} runners up). Some runners are unreachable
-          or reporting errors. Submissions are automatically routed to healthy runners.
+          Runner pool is degraded ({upCount}/{enabledRunners.length} enabled runners up). Some runners are
+          unreachable or reporting errors. Submissions are automatically routed to healthy runners.
         </>
       )}
       {pool.runners.length > 0 ? (
         <div className="mt-2 flex flex-wrap gap-2 font-mono text-[11px]">
           {pool.runners.map((r) => (
-            <span key={r.host} className={r.ok ? 'text-emerald-700' : 'font-semibold text-rose-700'}>
-              {r.host}: {r.ok ? 'online' : (r.detail ?? 'down')}
+            <span
+              key={r.host}
+              className={
+                r.disabled
+                  ? 'text-slate-600'
+                  : r.ok
+                    ? 'text-emerald-700'
+                    : 'font-semibold text-rose-700'
+              }
+            >
+              {r.host}: {r.disabled ? 'Off' : r.ok ? 'online' : (r.detail ?? 'down')}
             </span>
           ))}
         </div>

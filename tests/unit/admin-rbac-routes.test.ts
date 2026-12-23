@@ -25,6 +25,9 @@ const json = (method: string, body?: unknown) =>
 type Call = () => Promise<Response>;
 
 const adminCalls: Record<string, Call> = {
+  'GET /api/admin/runners': async () => (await import('@/app/api/admin/runners/route')).GET(json('GET')),
+  'PATCH /api/admin/runners': async () =>
+    (await import('@/app/api/admin/runners/route')).PATCH(json('PATCH', {})),
   'PATCH /api/users/[id] (promote to ADMIN)': async () =>
     (await import('@/app/api/users/[id]/route')).PATCH(
       json('PATCH', { role: 'ADMIN' }),

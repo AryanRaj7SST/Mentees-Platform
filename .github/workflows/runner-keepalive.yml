@@ -1,54 +1,66 @@
-# name: Runner Keepalive
+name: Runner Keepalive
 
-# on:
-#   schedule:
-#     # Run every 10 minutes to prevent Render free instance from sleeping (15-minute idle limit)
-#     - cron: '*/10 * * * *'
-#   workflow_dispatch: # Allows manual trigger from GitHub Actions console
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
 
-# concurrency:
-#   group: runner-keepalive
-#   cancel-in-progress: true
+permissions: {}
 
-# jobs:
-#   ping-runner:
-#     name: Ping Runner Health
-#     runs-on: ubuntu-latest
-#     steps:
-#       - name: Validate Runner URL
-#         run: |
-#           if [ -z "${{ vars.RUNNER_HEALTH_URL }}" ]; then
-#             echo "::error::Repository variable RUNNER_HEALTH_URL is not set. Please add it under Settings -> Secrets and variables -> Actions -> Variables (e.g. https://your-service.onrender.com/health)."
-#             exit 1
-#           fi
+concurrency:
+  group: runner-keepalive
+  cancel-in-progress: false
 
-#       - name: Send Keepalive Ping
-#         id: ping
-#         env:
-#           RUNNER_HEALTH_URL: ${{ vars.RUNNER_HEALTH_URL }}
-#         run: |
-#           echo "Pinging runner health endpoint at $RUNNER_HEALTH_URL ..."
-#           HTTP_STATUS=$(curl -s -S -o /tmp/runner-health.json -w "%{http_code}" --max-time 60 "$RUNNER_HEALTH_URL") || true
-#           echo "HTTP Status: $HTTP_STATUS"
-#           if [ -f /tmp/runner-health.json ]; then
-#             echo "Response payload:"
-#             cat /tmp/runner-health.json
-#             echo ""
-#           fi
+jobs:
+  ping-runners:
+    name: Ping enabled runners
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch and ping enabled runners
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          KEEPALIVE_SECRET: ${{ secrets.KEEPALIVE_SECRET }}
+        run: |
+          node --input-type=module <<'NODE'
+          const { APP_URL, KEEPALIVE_SECRET } = process.env;
+          if (!APP_URL?.trim() || !KEEPALIVE_SECRET?.trim()) {
+            throw new Error('Configure the APP_URL variable and KEEPALIVE_SECRET secret.');
+          }
 
-#           if [ "$HTTP_STATUS" != "200" ]; then
-#             echo "::error::Runner health probe failed with HTTP status: $HTTP_STATUS"
-#             exit 1
-#           fi
-#           echo "Runner responded healthy with HTTP 200."
+          const base = APP_URL.trim().replace(/\/+$/, '');
+          const response = await fetch(`${base}/api/cron/keepalive-runners`, {
+            headers: { Authorization: `Bearer ${KEEPALIVE_SECRET}` },
+            redirect: 'error',
+            signal: AbortSignal.timeout(90_000),
+          });
+          if (!response.ok) throw new Error(`Runner list request failed (HTTP ${response.status}).`);
 
-#       - name: Alert on Failure
-#         if: failure() && env.ALERT_WEBHOOK_URL != ''
-#         env:
-#           ALERT_WEBHOOK_URL: ${{ secrets.ALERT_WEBHOOK_URL }}
-#           RUNNER_HEALTH_URL: ${{ vars.RUNNER_HEALTH_URL }}
-#         run: |
-#           echo "Dispatching failure alert to ALERT_WEBHOOK_URL..."
-#           curl -s -S -X POST -H "Content-Type: application/json" \
-#             -d "{\"text\":\"🚨 Alert: Render runner health check failed at $RUNNER_HEALTH_URL. Please check the service on Render.\",\"content\":\"🚨 Alert: Render runner health check failed at $RUNNER_HEALTH_URL. Please check the service on Render.\"}" \
-#             "$ALERT_WEBHOOK_URL" || true
+          const { urls } = await response.json();
+          if (!Array.isArray(urls) || urls.some((url) => typeof url !== 'string' || !url)) {
+            throw new Error('Runner list returned an invalid response.');
+          }
+
+          if (urls.length === 0) {
+            console.log('No runners enabled. Nothing to ping.');
+          }
+
+          const outcomes = await Promise.allSettled(urls.map(async (url, index) => {
+            const health = await fetch(`${url.replace(/\/+$/, '')}/health`, {
+              redirect: 'error',
+              signal: AbortSignal.timeout(90_000),
+            });
+            await health.body?.cancel();
+            if (!health.ok) throw new Error(`HTTP ${health.status}`);
+            console.log(`Runner ${index + 1}: healthy (HTTP ${health.status})`);
+          }));
+
+          let failures = 0;
+          outcomes.forEach((result, index) => {
+            if (result.status === 'rejected') {
+              failures++;
+              console.error(`Runner ${index + 1}: health request failed: ${result.reason?.message ?? 'unknown error'}`);
+            }
+          });
+          if (failures > 0) throw new Error(`${failures} of ${urls.length} runner health requests failed.`);
+          NODE

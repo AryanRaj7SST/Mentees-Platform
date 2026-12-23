@@ -143,5 +143,6 @@ export function runChecks(exercise: Exercise, code: Code, signal: AbortSignal): 
     window.addEventListener('message', receive);
     signal.addEventListener('abort', abort);
     document.body.appendChild(frame);
+    frame.focus({ preventScroll: true });
   });
 }

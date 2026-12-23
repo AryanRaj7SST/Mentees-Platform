@@ -575,3 +575,12 @@ model AttemptScoreHistory {
   @@index([changedAt])
   @@map("attempt_score_histories")
 }
+
+model RunnerSetting {
+  url       String   @id
+  enabled   Boolean  @default(true)
+  updatedAt DateTime @default(now()) @updatedAt
+  updatedBy String
+
+  @@map("runner_settings")
+}

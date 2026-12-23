@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import type { RunnerRunResult, RunnerSpec } from '@shared/test-spec';
 import { env, requireEnv, getRunnerUrls } from './env';
 import { logger, sanitizeError } from './logger';
+import { getActiveRunnerUrls, getHealthCheckRunnerUrls } from '@/server/services/runner-keepalive';
 
 export { getRunnerUrls };
 
@@ -114,8 +115,7 @@ export function buildCandidateUrls(baseUrl: string, path: string): string[] {
 }
 
 /** Get runner groups rotated to a random start index on every call. */
-export function getRotatedRunnerGroups(): { host: string; urls: string[] }[] {
-  const urls = getRunnerUrls();
+export function getRotatedRunnerGroups(urls: string[] = getRunnerUrls()): { host: string; urls: string[] }[] {
   if (urls.length === 0) {
     throw new RunnerError('UNAVAILABLE', 'No runner URLs configured.');
   }
@@ -285,7 +285,7 @@ export async function runOnRunner(
   const startedAt = Date.now();
 
   try {
-    const runnerGroups = getRotatedRunnerGroups();
+    const runnerGroups = getRotatedRunnerGroups(await getActiveRunnerUrls());
     return await postToCandidateUrls(runnerGroups, secret, body, timeoutMs, request.runId);
   } catch (err) {
     if (err instanceof HttpResponseError) {
@@ -311,7 +311,7 @@ export async function runOnRunner(
     }
 
     try {
-      const retryGroups = getRotatedRunnerGroups();
+      const retryGroups = getRotatedRunnerGroups(await getActiveRunnerUrls());
       const result = await postToCandidateUrls(retryGroups, secret, body, retryTimeout, request.runId);
       logger.info('runner.retry_succeeded', {
         runId: request.runId,
@@ -340,6 +340,7 @@ export interface RunnerHealthEntry {
   active?: number;
   queued?: number;
   capacity?: number;
+  disabled?: boolean;
 }
 
 export interface RunnerPoolHealthResult {
@@ -353,10 +354,21 @@ export async function runnerPoolHealth(): Promise<RunnerPoolHealthResult> {
     return { status: 'down', runners: [] };
   }
 
+  const enabledSet = new Set(await getHealthCheckRunnerUrls());
+  const disabledHealthUrls = new Set(
+    runnerUrls.filter((url) => !enabledSet.has(url)).map((url) => `${url}/health`),
+  );
+
   const runners = await Promise.all(
     runnerUrls.map(async (rUrl): Promise<RunnerHealthEntry> => {
       const host = extractHost(rUrl);
-      const candidateUrls = buildCandidateUrls(rUrl, '/health');
+      if (!enabledSet.has(rUrl)) {
+        return { host, ok: true, detail: 'Off', disabled: true };
+      }
+
+      const candidateUrls = buildCandidateUrls(rUrl, '/health').filter(
+        (url) => !disabledHealthUrls.has(url),
+      );
 
       let lastDetail = 'unreachable';
       let active: number | undefined;
@@ -365,7 +377,11 @@ export async function runnerPoolHealth(): Promise<RunnerPoolHealthResult> {
 
       for (const url of candidateUrls) {
         try {
-          const res = await fetch(url, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+          const res = await fetch(url, {
+            cache: 'no-store',
+            redirect: 'error',
+            signal: AbortSignal.timeout(4000),
+          });
           if (!res.ok) {
             lastDetail = `status ${res.status}`;
             continue;
@@ -408,9 +424,12 @@ export async function runnerPoolHealth(): Promise<RunnerPoolHealthResult> {
     }),
   );
 
-  const upCount = runners.filter((r) => r.ok).length;
+  const enabledRunners = runners.filter((r) => !r.disabled);
+  const upCount = enabledRunners.filter((r) => r.ok).length;
   let status: 'ok' | 'degraded' | 'down';
-  if (upCount === runners.length && runners.length > 0) {
+  if (enabledRunners.length === 0) {
+    status = 'ok';
+  } else if (upCount === enabledRunners.length) {
     status = 'ok';
   } else if (upCount > 0) {
     status = 'degraded';
@@ -425,14 +444,23 @@ export async function runnerHealth(): Promise<{ ok: boolean; detail?: string }> 
   const pool = await runnerPoolHealth();
   const total = pool.runners.length;
   if (total === 0) return { ok: false, detail: 'no runners configured' };
-  const upCount = pool.runners.filter((r) => r.ok).length;
+  const enabledRunners = pool.runners.filter((r) => !r.disabled);
+  if (enabledRunners.length === 0) {
+    return { ok: true, detail: 'all runners off' };
+  }
+
+  const upCount = enabledRunners.filter((r) => r.ok).length;
   const ok = upCount > 0;
+
+  if (enabledRunners.length < total) {
+    return { ok, detail: `${upCount}/${enabledRunners.length} enabled runners up` };
+  }
 
   if (total > 1) {
     return { ok, detail: `${upCount}/${total} runners up` };
   }
 
-  const single = pool.runners[0];
+  const single = enabledRunners[0];
   if (!single) return { ok: false, detail: 'unreachable' };
   return {
     ok: single.ok,
@@ -450,6 +478,7 @@ async function checkRunnerCredentials(url: string): Promise<{ ok: boolean; detai
     headers: signedHeaders(body, requireEnv('runnerSecret')),
     body,
     cache: 'no-store',
+    redirect: 'error',
     signal: AbortSignal.timeout(4000),
   });
   if (res.ok) return { ok: true };
