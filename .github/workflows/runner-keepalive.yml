@@ -46,13 +46,26 @@ jobs:
           }
 
           const outcomes = await Promise.allSettled(urls.map(async (url, index) => {
-            const health = await fetch(`${url.replace(/\/+$/, '')}/health`, {
-              redirect: 'error',
-              signal: AbortSignal.timeout(90_000),
-            });
-            await health.body?.cancel();
-            if (!health.ok) throw new Error(`HTTP ${health.status}`);
-            console.log(`Runner ${index + 1}: healthy (HTTP ${health.status})`);
+            const deadline = Date.now() + 150_000; // total budget per runner
+            for (let attempt = 1; ; attempt++) {
+              const health = await fetch(`${url.replace(/\/+$/, '')}/health`, {
+                redirect: 'error',
+                signal: AbortSignal.timeout(Math.max(1, deadline - Date.now())),
+              });
+              await health.body?.cancel();
+              if (health.ok) {
+                console.log(`Runner ${index + 1}: healthy (HTTP ${health.status})`);
+                return;
+              }
+
+              const retryAfter = Number(health.headers.get('retry-after'));
+              const waitMs = retryAfter > 0 ? retryAfter * 1000 : 5000 * 2 ** (attempt - 1);
+              if (![429, 502, 503, 504].includes(health.status) || attempt === 4 || Date.now() + waitMs >= deadline) {
+                throw new Error(`HTTP ${health.status} after ${attempt} attempt(s), retry-after: ${health.headers.get('retry-after') ?? 'none'}`);
+              }
+              console.log(`Runner ${index + 1}: HTTP ${health.status}, retrying in ${waitMs / 1000}s`);
+              await new Promise((resolve) => setTimeout(resolve, waitMs));
+            }
           }));
 
           let failures = 0;
